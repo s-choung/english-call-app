@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Call Practice - AI Voice Conversation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Templates -->
+    <template id="view-setup">
+        <div class="setup-container">
+            <h1>🗣️ English Call Practice</h1>
+            <p class="subtitle">Practice English through voice conversations with AI</p>
+            
+            <div class="warning-box">
+                <span class="warning-icon">⚠️</span>
+                <span>Your API key is stored in the browser</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="api-key">OpenAI API Key:</label>
+                <input type="password" id="api-key" placeholder="sk-..." autocomplete="off" spellcheck="false">
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank" style="color: #2563eb;">OpenAI Platform</a>
+                </small>
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="remember">
+                        <span>Remember key (stores in browser)</span>
+                    </label>
+                </div>
+                <button type="button" id="show-hide-key" style="margin-top: 10px; padding: 5px 10px; font-size: 12px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer;">Show Key</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="proxy-url">Proxy URL (Future):</label>
+                <input type="text" id="proxy-url" placeholder="https://proxy.example.com" disabled>
+            </div>
+            
+            <!-- Progressive Options -->
+            <div id="duration-options" class="option-group" style="display:none;">
+                <h3>Select Call Duration:</h3>
+                <div class="button-group">
+                    <button data-duration="10" class="duration-btn">
+                        <span class="btn-icon">⏰</span>
+                        <span>10 minutes</span>
+                    </button>
+                    <button data-duration="20" class="duration-btn">
+                        <span class="btn-icon">⏰</span>
+                        <span>20 minutes</span>
+                    </button>
+                    <button data-duration="30" class="duration-btn">
+                        <span class="btn-icon">⏰</span>
+                        <span>30 minutes</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="difficulty-options" class="option-group" style="display:none;">
+                <h3>Select Difficulty Level:</h3>
+                <div class="button-group">
+                    <button data-difficulty="beginner" class="difficulty-btn">
+                        <span class="btn-icon">🌱</span>
+                        <span>Beginner</span>
+                    </button>
+                    <button data-difficulty="intermediate" class="difficulty-btn">
+                        <span class="btn-icon">🌿</span>
+                        <span>Intermediate</span>
+                    </button>
+                    <button data-difficulty="advanced" class="difficulty-btn">
+                        <span class="btn-icon">🌳</span>
+                        <span>Advanced</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="topic-options" class="option-group" style="display:none;">
+                <h3>Choose Conversation Topic:</h3>
+                <div class="button-group topics-grid">
+                    <button data-topic="daily-life" class="topic-btn">🏠 Daily Life</button>
+                    <button data-topic="work" class="topic-btn">💼 Work</button>
+                    <button data-topic="travel" class="topic-btn">✈️ Travel</button>
+                    <button data-topic="social" class="topic-btn">👥 Social</button>
+                    <button data-topic="hobbies" class="topic-btn">🎨 Hobbies</button>
+                    <button data-topic="education" class="topic-btn">📚 Education</button>
+                    <button data-topic="technology" class="topic-btn">💻 Technology</button>
+                    <button data-topic="health" class="topic-btn">🏃 Health</button>
+                    <button data-topic="culture" class="topic-btn">🎭 Culture</button>
+                    <button data-topic="random" class="topic-btn special">🎲 Random</button>
+                </div>
+                <div class="custom-topic">
+                    <input type="text" id="custom-topic" placeholder="Or enter custom topic...">
+                    <button id="use-custom-topic">Use Custom</button>
+                </div>
+            </div>
+            
+            <button id="start-conversation" class="primary-btn start-call-btn" style="display:none;">
+                <span class="call-icon">📞</span>
+                Start Call
+            </button>
+            
+            <button id="save-api-key" class="primary-btn">
+                Continue
+            </button>
+        </div>
+    </template>
+    
+    <template id="view-convo">
+        <div class="call-container">
+            <!-- Call Header -->
+            <header class="call-header">
+                <div class="call-info">
+                    <h2>English Practice Call</h2>
+                    <div class="call-details">
+                        <span class="detail-item">
+                            <span class="detail-icon">⏱️</span>
+                            <span id="session-timer">00:00</span>
+                        </span>
+                        <span class="detail-item">
+                            <span class="detail-icon">📊</span>
+                            <span id="session-difficulty">Intermediate</span>
+                        </span>
+                        <span class="detail-item">
+                            <span class="detail-icon">💬</span>
+                            <span id="session-topic">Daily Life</span>
+                        </span>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Call Interface -->
+            <div class="call-interface">
+                <!-- AI Avatar -->
+                <div class="ai-avatar">
+                    <div class="avatar-circle">
+                        <span class="avatar-icon">🤖</span>
+                    </div>
+                    <h3>AI Teacher</h3>
+                    <div class="speaking-indicator" id="ai-speaking" style="display:none;">
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+                
+                <!-- Status Display -->
+                <div class="call-status" id="call-status">
+                    <span class="status-icon">🎤</span>
+                    <span class="status-text">Ready to talk</span>
+                </div>
+                
+                <!-- Conversation Transcript -->
+                <div class="transcript-container">
+                    <div class="transcript-header">
+                        <h4>Conversation Transcript</h4>
+                        <button class="transcript-toggle" id="transcript-toggle">Hide</button>
+                    </div>
+                    <div class="transcript-content" id="transcript">
+                        <!-- Transcript will appear here -->
+                    </div>
+                </div>
+                
+                <!-- Call Controls -->
+                <div class="call-controls">
+                    <button class="control-btn mic-btn" id="mic-toggle" title="Toggle Microphone">
+                        <span class="mic-icon">🎤</span>
+                        <span class="btn-label">Mic On</span>
+                    </button>
+                    
+                    <button class="control-btn end-call-btn" id="end-call" title="End Call">
+                        <span class="end-icon">📴</span>
+                        <span class="btn-label">End Call</span>
+                    </button>
+                    
+                    <button class="control-btn speaker-btn" id="speaker-toggle" title="Toggle Speaker">
+                        <span class="speaker-icon">🔊</span>
+                        <span class="btn-label">Speaker On</span>
+                    </button>
+                </div>
+                
+                <!-- Cost & Settings -->
+                <div class="call-footer">
+                    <div class="cost-display">
+                        <span>Cost: </span>
+                        <span id="cost-amount">$0.0000</span>
+                    </div>
+                    <label class="low-cost-toggle">
+                        <input type="checkbox" id="low-cost-mode">
+                        <span>Low-cost mode</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </template>
+    
+    <template id="view-summary">
+        <div class="summary-container">
+            <div class="summary-header">
+                <span class="complete-icon">✅</span>
+                <h1>Call Complete!</h1>
+            </div>
+            
+            <div class="summary-stats">
+                <div class="stat-card">
+                    <span class="stat-icon">⏱️</span>
+                    <h3>Duration</h3>
+                    <p id="summary-duration">00:00</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">💬</span>
+                    <h3>Exchanges</h3>
+                    <p id="summary-messages">0</p>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-icon">💰</span>
+                    <h3>Cost</h3>
+                    <p id="summary-cost">$0.0000</p>
+                </div>
+            </div>
+            
+            <div class="summary-evaluation">
+                <h3>Practice Summary</h3>
+                <div id="evaluation-content">
+                    <!-- Evaluation will be inserted here -->
+                </div>
+            </div>
+            
+            <div class="summary-actions">
+                <button id="copy-transcript" class="secondary-btn">
+                    <span>📋</span> Copy Transcript
+                </button>
+                <button id="new-session" class="primary-btn">
+                    <span>📞</span> New Call
+                </button>
+            </div>
+        </div>
+    </template>
+    
+    <!-- Capability Detection Display -->
+    <div id="capabilities-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <h3>🔧 System Check</h3>
+            <table id="capabilities-table">
+                <tr>
+                    <td>Voice Chat:</td>
+                    <td id="cap-chat">✅ Ready</td>
+                </tr>
+                <tr>
+                    <td>AI Voice:</td>
+                    <td id="cap-tts">✅ Ready</td>
+                </tr>
+                <tr>
+                    <td>Your Microphone:</td>
+                    <td id="cap-stt">⚠️ Checking...</td>
+                </tr>
+            </table>
+            <button id="close-capabilities" class="secondary-btn">Start Practice</button>
+        </div>
+    </div>
+    
+    <!-- Main App Container -->
+    <div id="app"></div>
+    
+    <!-- Error Banner -->
+    <div id="error-banner" class="error-banner" style="display:none;">
+        <span id="error-message"></span>
+        <div class="error-actions">
+            <button id="error-retry" class="error-btn">Try Again</button>
+            <button id="error-dismiss" class="error-btn">Dismiss</button>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
